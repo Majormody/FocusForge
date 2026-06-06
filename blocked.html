@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>FocusForge — Focus Breach</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #070710;
+      color: #e8e8f0;
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,60,90,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,60,90,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: grid-scroll 20s linear infinite;
+    }
+    @keyframes grid-scroll {
+      from { transform: translateY(0); }
+      to   { transform: translateY(40px); }
+    }
+
+    /* Glow orb */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,60,90,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative; z-index: 10;
+      background: linear-gradient(135deg, #0f0f23, #1a1a3e);
+      border: 2px solid #ff3c5a;
+      border-radius: 20px;
+      padding: 48px 52px;
+      max-width: 520px;
+      width: 90%;
+      text-align: center;
+      box-shadow:
+        0 0 80px rgba(255,60,90,0.2),
+        0 0 0 1px rgba(255,60,90,0.1) inset;
+      animation: card-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes card-in {
+      from { opacity: 0; transform: scale(0.88) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .breach-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #ff3c5a;
+      margin-bottom: 10px;
+      animation: pulse-text 2s ease infinite;
+    }
+    @keyframes pulse-text {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.1;
+    }
+    h1 span { color: #ff3c5a; }
+
+    .subtitle {
+      font-size: 14px;
+      color: #6666aa;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    /* HP display */
+    .hp-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .heart {
+      width: 20px; height: 20px;
+      border-radius: 4px;
+      background: #ff3c5a;
+      box-shadow: 0 0 8px rgba(255,60,90,0.6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+    }
+    .heart.empty {
+      background: #2a1a2a;
+      box-shadow: none;
+      border: 1px solid #3a1a3a;
+    }
+    .hp-label {
+      font-size: 12px;
+      color: #6666aa;
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 24px;
+    }
+
+    /* Challenge box */
+    .challenge-box {
+      background: rgba(255,60,90,0.08);
+      border: 1px solid rgba(255,60,90,0.25);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+    }
+    .challenge-hint {
+      font-size: 11px;
+      color: #6666aa;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .challenge-q {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffd700;
+      font-family: 'Space Mono', monospace;
+      line-height: 1.3;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 18px;
+      background: #0a0a1a;
+      border: 2px solid #2a2a4a;
+      border-radius: 10px;
+      color: #e8e8f0;
+      font-size: 17px;
+      font-family: 'Space Mono', monospace;
+      outline: none;
+      text-align: center;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      border-color: #ff3c5a;
+      box-shadow: 0 0 0 3px rgba(255,60,90,0.15);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-submit {
+      flex: 1;
+      padding: 14px;
+      background: linear-gradient(135deg, #ff3c5a, #cc1a3a);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Syne', sans-serif;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 20px rgba(255,60,90,0.3);
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(255,60,90,0.5);
+    }
+    .btn-back {
+      flex: 0 0 auto;
+      padding: 14px 18px;
+      background: transparent;
+      border: 2px solid #2a2a4a;
+      border-radius: 10px;
+      color: #6666aa;
+      font-size: 14px;
+      font-family: 'Syne', sans-serif;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-back:hover { border-color: #e8e8f0; color: #e8e8f0; }
+
+    #feedback {
+      min-height: 22px;
+      margin-top: 14px;
+      font-size: 14px;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    #feedback.correct { color: #00e887; }
+    #feedback.wrong   { color: #ff3c5a; }
+
+    .attempts-badge {
+      display: inline-block;
+      background: rgba(255,60,90,0.15);
+      border: 1px solid rgba(255,60,90,0.3);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: #ff8888;
+      font-family: 'Space Mono', monospace;
+      margin-bottom: 22px;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      font-size: 11px;
+      color: #3a3a6a;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <div class="breach-label">⚠ Focus Breach Detected</div>
+  <h1>CHALLENGE <span>REQUIRED</span></h1>
+  <p class="subtitle">You tried to open a new tab during your study session.<br>Answer correctly to whitelist it.</p>
+
+  <div class="hp-row" id="hp-row"></div>
+  <div class="hp-label" id="hp-label">Loading...</div>
+
+  <div class="attempts-badge" id="attempts-badge">Attempt #?</div>
+
+  <div class="challenge-box">
+    <div class="challenge-hint">Solve to proceed</div>
+    <div class="challenge-q" id="question">Loading challenge...</div>
+  </div>
+
+  <input type="text" id="answer" placeholder="Type your answer here..." autocomplete="off" spellcheck="false"/>
+
+  <div class="btn-row">
+    <button class="btn-submit" id="btn-submit">Submit Answer</button>
+    <button class="btn-back" id="btn-back">← Back</button>
+  </div>
+
+  <div id="feedback"></div>
+
+  <p class="footer-note">
+    ✓ Correct → tab is whitelisted for this session<br>
+    ✗ Wrong → lose 1 HP &nbsp;|&nbsp; 0 HP → session ends
+  </p>
+</div>
+
+<script>
+  const QUESTIONS = [
+    { q: 'What is 17 × 8?',              a: '136' },
+    { q: 'What is the square root of 144?', a: '12' },
+    { q: 'How many seconds in 3.5 minutes?', a: '210' },
+    { q: 'What is 256 ÷ 16?',            a: '16' },
+    { q: 'What is 13² − 100?',           a: '69' },
+    { q: 'Type exactly: "I choose to focus"', a: 'I choose to focus' },
+    { q: 'What is 7³?',                  a: '343' },
+    { q: 'How many days in 3 weeks?',    a: '21' },
+    { q: 'What is 15% of 200?',          a: '30' },
+    { q: 'What is 9 × 9 − 11?',         a: '70' },
+    { q: 'How many minutes in 2.5 hours?', a: '150' },
+    { q: 'What is 2⁸?',                 a: '256' },
+    { q: 'What is 1000 ÷ 8?',           a: '125' },
+    { q: 'Type exactly: "focus is my superpower"', a: 'focus is my superpower' },
+    { q: 'What is 6! (6 factorial)?',   a: '720' },
+  ];
+
+  const q = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
+  document.getElementById('question').textContent = q.q;
+
+  // Load state from background
+  let hp = 5, maxHp = 5, attempts = 1;
+  chrome.runtime.sendMessage({ type: 'GET_STATE' }, (resp) => {
+    if (resp && resp.state) {
+      hp = resp.state.hp;
+      maxHp = resp.state.maxHp;
+      attempts = resp.state.sessionBlockedAttempts;
+      renderHp();
+      document.getElementById('attempts-badge').textContent = `Attempt #${attempts} this session`;
+    }
+  });
+
+  function renderHp() {
+    const row = document.getElementById('hp-row');
+    row.innerHTML = '';
+    for (let i = 0; i < maxHp; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart' + (i < hp ? '' : ' empty');
+      h.textContent = i < hp ? '❤' : '';
+      row.appendChild(h);
+    }
+    document.getElementById('hp-label').textContent = `HP: ${hp} / ${maxHp}`;
+  }
+  renderHp();
+
+  const input = document.getElementById('answer');
+  const feedback = document.getElementById('feedback');
+  input.focus();
+
+  function check() {
+    const ans = input.value.trim().toLowerCase();
+    const correct = q.a.toLowerCase();
+
+    if (ans === correct) {
+      feedback.textContent = '✓ Correct! This tab is now allowed.';
+      feedback.className = 'correct';
+      chrome.runtime.sendMessage({ type: 'CHALLENGE_RESULT', passed: true });
+      setTimeout(() => history.back(), 900);
+    } else {
+      feedback.textContent = '✗ Wrong answer! You lost 1 HP.';
+      feedback.className = 'wrong';
+      input.value = '';
+      chrome.runtime.sendMessage({ type: 'CHALLENGE_RESULT', passed: false });
+      hp = Math.max(0, hp - 1);
+      renderHp();
+      if (hp === 0) {
+        feedback.textContent = '💀 0 HP — Session ended!';
+        setTimeout(() => window.close(), 1500);
+      } else {
+        setTimeout(() => history.back(), 1200);
+      }
+    }
+  }
+
+  document.getElementById('btn-submit').addEventListener('click', check);
+  document.getElementById('btn-back').addEventListener('click', () => history.back());
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+</script>
+</body>
+</html>
